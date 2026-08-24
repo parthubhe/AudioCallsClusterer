@@ -444,7 +444,7 @@ export default function App() {
       : cacheTotal !== null && cacheTotal > 0;
 
   return (
-    <div className="min-h-screen bg-[#0b0c10] text-gray-200 p-6 md:p-8 flex flex-col font-sans">
+    <div className="min-h-screen animated-bg text-gray-200 p-6 md:p-8 flex flex-col font-sans">
       <header className="mb-10 text-center">
         <h1 className="text-4xl font-extrabold bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent flex items-center justify-center gap-3">
           <FileAudio className="text-cyan-400" size={40} />
