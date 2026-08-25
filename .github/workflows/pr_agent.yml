@@ -32,7 +32,12 @@ jobs:
           FAIL_ON: 'critical_security' # 'critical_security' | 'any_security' | 'quality_and_security' | 'never'
         run: |
           python3 -c "
-          import json, os, urllib.request
+          import json, os, sys, urllib.request, urllib.error
+
+          server_url = os.environ.get('SERVER_URL', '').rstrip('/')
+          if not server_url:
+              print('❌ Error: PR_AGENT_SERVER_URL repository secret is not set.')
+              sys.exit(1)
 
           payload = {
               'pr_url': os.environ.get('PR_URL', ''),
@@ -44,11 +49,20 @@ jobs:
               'review_depth': os.environ.get('REVIEW_DEPTH', 'thorough'),
               'fail_on': os.environ.get('FAIL_ON', 'critical_security')
           }
-          req = urllib.request.Request(
-              f\"{os.environ['SERVER_URL']}/api/v1/review\",
-              data=json.dumps(payload).encode('utf-8'),
-              headers={'Content-Type': 'application/json'}
-          )
-          with urllib.request.urlopen(req) as response:
-              print(response.read().decode('utf-8'))
+          try:
+              req = urllib.request.Request(
+                  f\"{server_url}/api/v1/review\",
+                  data=json.dumps(payload).encode('utf-8'),
+                  headers={'Content-Type': 'application/json'}
+              )
+              with urllib.request.urlopen(req) as response:
+                  print(response.read().decode('utf-8'))
+          except urllib.error.HTTPError as e:
+              print(f'❌ HTTP Error {e.code}: {e.reason} while contacting DeepAgent server at {server_url}/api/v1/review')
+              print('👉 Make sure PR_AGENT_SERVER_URL in GitHub Secrets matches your currently active ngrok URL!')
+              sys.exit(1)
+          except Exception as e:
+              print(f'❌ Connection Error: {e}')
+              print('👉 Ensure your local uvicorn server and ngrok tunnel are running.')
+              sys.exit(1)
           "
